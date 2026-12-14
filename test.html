@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FUOYE Exam Practice</title>
+<meta name="claude:search" content="A practice and mock-exam site for first-year FUOYE courses (MTH 101, PHY 101, BIO 101, COS 101, CHM 101, GST 101, GST 105, ENT 101). Pick a course for a timed quiz, or sit a full exam and get a GPA. Each test ends with a revision of missed questions and study advice. Clean, mobile-friendly quiz app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b2033;--mu:#626a85;--pr:#2f5bea;--ok:#1b8a4b;--no:#c93a3a;--bd:#dfe3ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141c;--card:#1c202c;--tx:#eceef6;--mu:#9aa2bd;--pr:#6f93ff;--ok:#4cc884;--no:#ff7b7b;--bd:#2d3346;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12141c;--card:#1c202c;--tx:#eceef6;--mu:#9aa2bd;--pr:#6f93ff;--ok:#4cc884;--no:#ff7b7b;--bd:#2d3346;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:1em 0 .4em}
+.mu{color:var(--mu);font-size:.9rem}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px;border-radius:10px;cursor:pointer}
+button.p{background:var(--pr);color:#fff;border-color:var(--pr)}button.on{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr) inset}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.grid button{text-align:left}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}.top{display:flex;justify-content:space-between;align-items:center}
+.t{font-variant-numeric:tabular-nums;font-weight:700}.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pr)}
+.ok{color:var(--ok)}.no{color:var(--no)}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
+.big{font-size:2.2rem;font-weight:800}.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+</style></head><body><main id="app"></main>
+<script>
+// Q format: [question, correct, wrong1, wrong2, wrong3, topic, explanation]
+const C={
+"MTH 101":{t:"Elementary Mathematics I (Algebra & Trig)",u:2,m:40,tip:"Mathematics is learnt by doing: solve at least 10 fresh problems per topic and write every step.",q:[
+["Solve x²−5x+6=0","x=2 or 3","x=−2 or −3","x=1 or 6","x=−1 or 6","Quadratic equations","Factorise: (x−2)(x−3)=0."],
+["log₁₀ 100 =","2","1","10","100","Logarithms","10² = 100, so the log is 2."],
+["sin 30° =","1/2","√3/2","1","1/√2","Trigonometry","Memorise the table: sin30°=1/2, sin45°=1/√2, sin60°=√3/2."],
+["If A={1,2,3} and B={2,3,4}, A∩B =","{2,3}","{1,2,3,4}","{1,4}","{2,4}","Sets","Intersection = elements in both sets."],
+["2³ × 2⁴ =","2⁷","2¹²","4⁷","2¹","Indices","Same base: add the powers (3+4=7)."],
+["i² =","−1","1","i","0","Complex numbers","By definition i=√−1, so i²=−1."],
+["Sum of the first 10 natural numbers","55","45","50","65","Sequences & series","n(n+1)/2 = 10×11/2 = 55."],
+["Coefficient of x in (x+1)²","2","1","3","0","Binomial theorem","(x+1)² = x²+2x+1."]]},
+"PHY 101":{t:"General Physics I (Mechanics)",u:2,m:40,tip:"Always write the formula, substitute with units, then solve. Units catch most mistakes.",q:[
+["SI unit of force","Newton","Joule","Watt","Pascal","Units & dimensions","Force = mass × acceleration, measured in kg·m/s² = N."],
+["A body starts from rest with a=2 m/s². Speed after 5 s?","10 m/s","5 m/s","7 m/s","25 m/s","Kinematics","v=u+at = 0+2×5."],
+["Which is a vector quantity?","Velocity","Speed","Mass","Time","Vectors & scalars","Vectors have magnitude and direction."],
+["Force on 5 kg mass accelerating at 3 m/s²","15 N","8 N","1.67 N","53 N","Newton's laws","F=ma = 5×3."],
+["Kinetic energy of 2 kg moving at 3 m/s","9 J","6 J","18 J","3 J","Work, energy & power","KE=½mv² = ½×2×9."],
+["Acceleration due to gravity (approx.)","9.8 m/s²","98 m/s²","0.98 m/s²","6.7 m/s²","Gravitation","g ≈ 9.8 m/s² near Earth's surface."],
+["Work done equals","Force × distance moved","Force ÷ distance","Mass × velocity","Power ÷ time","Work, energy & power","W = F·d (in the direction of force)."],
+["Period of a simple oscillation is measured in","Seconds","Hertz","Metres","Newtons","Oscillations (SHM)","Period is time for one cycle; Hz is frequency."]]},
+"BIO 101":{t:"General Biology I",u:2,m:30,tip:"Draw and label diagrams (cell, DNA, food chain) from memory; it locks in the vocabulary.",q:[
+["Powerhouse of the cell","Mitochondrion","Nucleus","Ribosome","Golgi body","Cell biology","Mitochondria release energy (ATP) by respiration."],
+["Basic unit of heredity","Gene","Chromosome only","Protein","Enzyme","Genetics","A gene is a segment of DNA coding for a trait."],
+["Mushrooms belong to kingdom","Fungi","Plantae","Animalia","Monera","Classification","Fungi are non-photosynthetic, with chitin cell walls."],
+["Plants make food by","Photosynthesis","Respiration","Digestion","Transpiration","Plant physiology","Light + CO₂ + water → glucose + oxygen."],
+["Binomial nomenclature was introduced by","Carolus Linnaeus","Charles Darwin","Gregor Mendel","Robert Hooke","Classification","Genus + species, e.g. Homo sapiens."],
+["Organisms that make their own food are","Autotrophs","Heterotrophs","Decomposers","Parasites","Ecology","Producers at the base of every food chain."],
+["In DNA, adenine pairs with","Thymine","Guanine","Cytosine","Uracil","Genetics","A–T and G–C; uracil is in RNA."],
+["Movement of water across a semi-permeable membrane is","Osmosis","Diffusion of solute","Active transport","Phagocytosis","Cell transport","Water moves from dilute to concentrated solution."]]},
+"COS 101":{t:"Introduction to Computer Science",u:2,m:30,tip:"Practise number-system conversions daily; they are guaranteed marks.",q:[
+["CPU stands for","Central Processing Unit","Central Program Utility","Computer Power Unit","Control Processing Unit","Computer hardware","The CPU is the 'brain' that executes instructions."],
+["Decimal 5 in binary","101","110","111","100","Number systems","4+0+1 = 101."],
+["Which is system software?","Operating system","MS Word","Web browser","Game","Software","The OS manages hardware and other software."],
+["1 byte equals","8 bits","4 bits","16 bits","10 bits","Data units","Byte = 8 bits."],
+["Father of the computer","Charles Babbage","Bill Gates","Alan Kay","Tim Berners-Lee","History of computing","Babbage designed the Analytical Engine."],
+["Volatile memory is","RAM","ROM","Hard disk","Flash drive","Computer memory","RAM loses contents when power is off."],
+["HTTP stands for","HyperText Transfer Protocol","High Transfer Text Process","HyperText Transmission Program","Host Text Transfer Protocol","Internet & networks","Protocol for web pages."],
+["Translator that converts a whole program at once","Compiler","Interpreter","Assembler only","Editor","Programming","Interpreters go line by line."]]},
+"CHM 101":{t:"General Chemistry I",u:2,m:35,tip:"Master the mole concept first; it underlies most calculations. Learn the periodic table groups.",q:[
+["Atomic number equals the number of","Protons","Neutrons","Nucleons","Electron shells","Atomic structure","Atomic number = protons in the nucleus."],
+["An ionic bond forms by","Transfer of electrons","Sharing of electrons","Sharing of protons","Overlap of nuclei","Chemical bonding","Metal gives electrons to non-metal."],
+["Molar mass of H₂O (H=1, O=16)","18 g/mol","16 g/mol","17 g/mol","20 g/mol","Mole concept","2(1)+16 = 18."],
+["Noble gases are in group","18 (VIII)","1","7","2","Periodic table","Full outer shells make them unreactive."],
+["A solution of pH 3 is","Acidic","Basic","Neutral","Buffer only","Acids & bases","pH below 7 is acidic."],
+["Boyle's law: at constant T, pressure is","Inversely proportional to volume","Directly proportional to volume","Independent of volume","Proportional to T only","Gas laws","PV = constant."],
+["Maximum electrons in the first shell","2","8","18","4","Atomic structure","Shell capacity = 2n²."],
+["Moles in 36 g of water","2","1","3","18","Mole concept","n = mass ÷ molar mass = 36/18."]]},
+"GST 101":{t:"Use of English / Communication in English",u:2,m:20,tip:"Read short passages daily, note new words, and write one paragraph a day.",q:[
+["Plural of 'child'","Children","Childs","Childes","Childrens","Word forms","Irregular plural."],
+["Choose the correct sentence","She goes to school daily.","She go to school daily.","She going to school daily.","She gone to school daily.","Concord (subject–verb)","Singular subject takes a singular verb (goes)."],
+["Synonym of 'happy'","Joyful","Sad","Angry","Tired","Vocabulary","Synonym = same meaning."],
+["'Quickly' is a(n)","Adverb","Adjective","Noun","Verb","Parts of speech","It modifies a verb, e.g. ran quickly."],
+["Past tense of 'write'","Wrote","Writed","Written","Writing","Tenses","'Written' is the past participle."],
+["Which is a complete sentence?","The boy ran home.","Running home fast.","When the boy ran.","The boy, home.","Sentence structure","A complete sentence has subject + verb + complete thought."],
+["Antonym of 'ancient'","Modern","Old","Historic","Aged","Vocabulary","Antonym = opposite meaning."],
+["The main idea of a paragraph is in the","Topic sentence","Last word","Title only","Conclusion only","Essay writing","The topic sentence states the paragraph's focus."]]},
+"GST 105":{t:"Use of Library, Study Skills & ICT",u:2,m:20,tip:"Practise real library searches and try SQ3R on one chapter. Skills stick through use.",q:[
+["DDC stands for","Dewey Decimal Classification","Digital Data Code","Direct Library Catalogue","Dewey Digital Catalogue","Library classification","A scheme for arranging books by subject."],
+["Skimming means","Reading quickly for the general idea","Reading every word slowly","Memorising text","Reading aloud","Study skills","Skim to get gist before detailed reading."],
+["OPAC stands for","Online Public Access Catalogue","Open Public Academic Centre","Online Paper Access Card","Official Public Archive Catalogue","Library catalogue","The electronic library catalogue."],
+["First step of SQ3R","Survey","Question","Recite","Review","Study skills","Survey, Question, Read, Recite, Review."],
+["Plagiarism is","Presenting others' work as your own","Citing sources","Paraphrasing with credit","Peer review","Academic integrity","Always cite and reference."],
+["Which is a reference source?","Encyclopedia","Novel","Newspaper opinion","Diary","Information sources","Reference works are consulted for facts."],
+["Boolean operator that narrows a search","AND","OR","NOT only","XOR","ICT & searching","AND requires every term to appear."],
+["Best technique to retain what you study","Active recall and spaced revision","Re-reading once","Cramming overnight","Highlighting only","Study skills","Testing yourself beats passive reading."]]},
+"ENT 101":{t:"Introduction to Entrepreneurial Skills",u:1,m:20,tip:"Link each concept to a real local business you know; examples make answers stronger.",q:[
+["An entrepreneur is someone who","Starts and runs a business, accepting risk","Only works for a salary","Only invests in shares","Only lends money","Entrepreneurship basics","Entrepreneurs organise resources and bear the risk."],
+["SWOT stands for","Strengths, Weaknesses, Opportunities, Threats","Sales, Wealth, Output, Targets","Skills, Work, Operations, Time","Strategy, Wants, Orders, Trade","Business analysis","Internal (S,W) and external (O,T) factors."],
+["A business plan is","A written document of goals and strategy","A tax receipt","A loan only","A product label","Business planning","It guides and attracts funding."],
+["Profit =","Revenue − Costs","Revenue + Costs","Costs − Revenue","Revenue × Costs","Business finance","Money left after costs."],
+["Innovation means","Introducing new ideas or improvements","Copying competitors","Closing a business","Reducing staff","Creativity & innovation","New or improved products/processes."],
+["A sole proprietorship is owned by","One person","Two or more partners","Shareholders","Government","Forms of business","Simplest form; owner has unlimited liability."],
+["Market research is","Gathering information about customers and competitors","Printing adverts","Hiring staff","Paying taxes","Marketing","It reduces the risk of failure."],
+["Capital is","Money or assets used to start and run a business","Only a shop building","Customer complaints","Staff salary only","Business finance","Capital funds operations and growth."]]}};
+const $=s=>document.querySelector(s),app=$('#app');
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const grade=p=>p>=70?['A',5]:p>=60?['B',4]:p>=50?['C',3]:p>=45?['D',2]:p>=40?['E',1]:['F',0];
+let S={};
+function home(tab='p'){S={};
+app.innerHTML=`<h1>🎓 FUOYE Exam Practice</h1><div class="mu">First-year courses · timed tests · revision after every test</div>
+<div class="tabs"><button class="${tab=='p'?'on':''}" onclick="home('p')">Practice</button><button class="${tab=='e'?'on':''}" onclick="home('e')">Exam &amp; GPA</button></div>`+
+(tab=='p'?`<div class="mu">Pick one course to practise.</div><div class="grid">${Object.keys(C).map(k=>`<button onclick="start(['${k}'],'p')"><b>${k}</b><br><span class="mu">${C[k].t}<br>${C[k].m} min (full 50 Qs)</span></button>`).join('')}</div>`:
+`<div class="card">Sit every course back-to-back, then get your GPA on the Nigerian 5-point scale (A=5 ≥70, B=4 ≥60, C=3 ≥50, D=2 ≥45, E=1 ≥40, F=0), weighted by course units.</div><div class="grid" id="sel">${Object.keys(C).map(k=>`<button class="on" data-k="${k}" onclick="this.classList.toggle('on')">${k} <span class="mu">${C[k].u}u</span></button>`).join('')}</div><div class="row"><button class="p" onclick="startExam()">Start exam</button></div>`)+
+`<p class="mu">Question bank is a starter set per course; the timer scales to the number of questions (full time at 50).</p>`}
+function startExam(){const l=[...document.querySelectorAll('#sel .on')].map(b=>b.dataset.k);if(!l.length)return;start(l,'e')}
+function start(l,mode){S={list:l,mode,res:[],ci:0};load()}
+function load(){const k=S.list[S.ci],c=C[k];S.k=k;S.qs=sh(c.q).slice(0,50).map(q=>({q:q[0],c:q[1],o:sh(q.slice(1,5)),tp:q[5],ex:q[6],a:null}));
+S.i=0;S.left=Math.max(3,Math.ceil(c.m*S.qs.length/50))*60;clearInterval(S.tm);S.tm=setInterval(()=>{if(--S.left<=0)finish();else tick()},1000);quiz()}
+const fmt=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+function tick(){const e=$('#tm');if(e)e.textContent=fmt(S.left)}
+function quiz(){const q=S.qs[S.i],n=S.qs.length;
+app.innerHTML=`<div class="top"><b>${S.k}${S.mode=='e'?` · ${S.ci+1}/${S.list.length}`:''}</b><span class="t" id="tm">${fmt(S.left)}</span></div>
+<div class="bar"><i style="width:${(S.i+1)/n*100}%"></i></div><div class="mu">Question ${S.i+1} of ${n} · ${q.tp}</div>
+<div class="card"><b>${q.q}</b>${q.o.map((o,j)=>`<button class="opt ${q.a===o?'on':''}" onclick="pick('${j}')">${o}</button>`).join('')}</div>
+<div class="row"><button ${S.i?'':'disabled'} onclick="S.i--;quiz()">← Back</button>${S.i<n-1?'<button class="p" onclick="S.i++;quiz()">Next →</button>':'<button class="p" onclick="if(confirm(\'Submit your answers?\'))finish()">Submit</button>'}</div>`}
+function pick(j){S.qs[S.i].a=S.qs[S.i].o[j];quiz()}
+function finish(){clearInterval(S.tm);const n=S.qs.length,ok=S.qs.filter(q=>q.a===q.c).length,p=Math.round(ok/n*100),[g,pt]=grade(p);
+S.res.push({k:S.k,ok,n,p,g,pt,u:C[S.k].u,miss:S.qs.filter(q=>q.a!==q.c)});review()}
+function review(){const r=S.res[S.res.length-1],topics={};r.miss.forEach(m=>topics[m.tp]=(topics[m.tp]||0)+1);
+const msg=r.p>=70?"Excellent work! Keep the momentum and sharpen the few slips below.":r.p>=50?"Good effort. You have a solid base; fixing the missed topics can lift you a full grade.":"Don't be discouraged. A low score shows exactly where to focus, and every missed question below is a lesson. You can improve quickly.";
+const last=S.ci>=S.list.length-1;
+app.innerHTML=`<div class="card"><div class="mu">${r.k} result</div><div class="big">${r.ok}/${r.n} · ${r.p}% · Grade ${r.g}</div><p>${msg}</p></div>
+<h2>Revision: what you missed</h2>${r.miss.length?r.miss.map(m=>`<div class="card"><b>${m.q}</b><br><span class="no">Your answer: ${m.a??'Not answered'}</span><br><span class="ok">Correct: ${m.c}</span><div class="mu">${m.ex}</div></div>`).join(''):'<div class="card ok">Perfect score, nothing missed! 🎉</div>'}
+<h2>How to do better next time</h2><div class="card">${Object.keys(topics).length?'<ul>'+Object.keys(topics).map(t=>`<li><b>${t}</b>: re-read your notes, redo 5 past questions on it, then explain it aloud without looking.</li>`).join('')+'</ul>':''}<p>${C[r.k].tip}</p><p class="mu">Time tip: answer easy questions first, then return to the hard ones.</p></div>
+<div class="row">${S.mode=='e'?(last?'<button class="p" onclick="gpa()">See my GPA</button>':'<button class="p" onclick="S.ci++;load()">Next course →</button>'):'<button class="p" onclick="start([S.k],\'p\')">Retry</button><button onclick="home()">All courses</button>'}</div>`;scrollTo(0,0)}
+function gpa(){let U=0,P=0;S.res.forEach(r=>{U+=r.u;P+=r.u*r.pt});const g=(P/U).toFixed(2);
+const cls=g>=4.5?'First Class':g>=3.5?'Second Class Upper':g>=2.4?'Second Class Lower':g>=1.5?'Third Class':'Pass/Below';
+app.innerHTML=`<div class="card"><div class="mu">Your GPA</div><div class="big">${g} / 5.00</div><div>${cls} range</div></div>
+<div class="card"><table><tr><th>Course</th><th>Score</th><th>Grade</th><th>Units</th></tr>${S.res.map(r=>`<tr><td>${r.k}</td><td>${r.p}%</td><td>${r.g}</td><td>${r.u}</td></tr>`).join('')}</table></div>
+<div class="card">${g>=3.5?'Strong performance! Keep revising your missed topics to protect it.':'Every attempt moves you forward. Revisit the weakest course first, then retake the exam.'}</div>
+<div class="row"><button class="p" onclick="home('e')">Retake exam</button><button onclick="home()">Home</button></div>`}
+home();
+</script></body></html>
